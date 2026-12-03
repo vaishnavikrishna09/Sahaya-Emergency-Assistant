@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284B">
+<title>Sahaya Care: Caregiver Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14284B;--brand:#2B50AA;--bg:#EEF2F7;--card:#fff;--fg:#14213A;--mut:#5B6B80;--bd:#DCE3EC;--ok:#2E7D32;--bad:#C62828;--warn:#E65100;
+--font:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1524;--card:#16213A;--fg:#EDF2FA;--mut:#9DB0C8;--bd:#263553;--brand:#7C9BEA}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--font)}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:block}
+aside{display:none}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-size:18px;display:block;line-height:1.1}.brand small{opacity:.75;font-size:12px}
+.logo{width:36px;height:36px;border-radius:11px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:22px}
+.chip{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:#fff}
+.chip.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE37D;margin-right:6px}
+.chip.bad::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF8A80;margin-right:6px}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+h2{font-size:20px;margin:4px 0 10px}h3{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpis div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;color:var(--mut)}
+.kpis b{display:block;font-size:24px;color:var(--fg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.m{color:var(--mut);font-size:13px}
+button,a.b{border:0;border-radius:12px;padding:12px 16px;font:700 15px var(--font);color:#fff;background:var(--brand);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.g{background:#2E7D32}.r{background:#C62828}.s{background:var(--card);color:var(--fg);border:1.5px solid var(--bd)}
+input,select{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fff}
+.critical,.HIGH,.missed{background:#C62828}.distress,.MEDIUM,.due{background:#E65100}.normal,.LOW,.taken{background:#2E7D32}.upcoming{background:#5B6B80}
+.al{border-left:6px solid var(--bd)}.al.new{border-left-color:#C62828}.al.escalated{border-left-color:#7B1FA2}.al.acknowledged{border-left-color:#2E7D32}
+.al .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.al .msg{margin:8px 0;word-break:break-word}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:13px}.ev{font-size:12.5px;color:var(--mut);padding:3px 0}
+table{border-collapse:collapse;font-size:13px;margin-top:6px}td,th{border:1px solid var(--bd);padding:5px 10px;text-align:center}
+.sb{position:sticky;top:0;z-index:4;margin:-14px -14px 10px;padding:12px 16px;background:#E65100;color:#fff;font-weight:700;text-align:center;cursor:pointer}.sb.alarm{background:#C62828}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:700 12px var(--font);padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border-top:3px solid transparent;border-radius:0;min-height:0}
+nav button .ic{font-size:23px}nav button.on{color:var(--brand);border-top-color:var(--brand)}
+@media (min-width:900px){
+ .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+ aside{display:flex;flex-direction:column;background:var(--ink);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;gap:4px}
+ aside .brand{margin-bottom:22px}
+ aside button{border:0;background:none;color:#C9D6EE;font:700 15px var(--font);padding:12px 12px;border-radius:12px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;min-height:0;width:100%}
+ aside button.on{background:rgba(255,255,255,.14);color:#fff}aside .ic{font-size:20px}
+ aside .foot{margin-top:auto}
+ .top,nav.bottom{display:none}
+ main{padding:26px 32px;max-width:900px;margin:0}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol>
+</defs></svg>
+<div class="app">
+<aside><div class="brand"><div class="logo"><svg class="ic"><use href="#i-heart"/></svg></div><div><b>Sahaya Care</b><small>Caregiver console</small></div></div>
+ <button class="on" data-tab="alerts"><svg class="ic"><use href="#i-bell"/></svg>Alerts</button>
+ <button data-tab="meds"><svg class="ic"><use href="#i-pill"/></svg>Medicines</button>
+ <button data-tab="people"><svg class="ic"><use href="#i-users"/></svg>Contacts and messages</button>
+ <button data-tab="ai"><svg class="ic"><use href="#i-chart"/></svg>AI engine</button>
+ <button data-tab="insights"><svg class="ic"><use href="#i-pulse"/></svg>Insights</button>
+ <div class="foot"><span id="srv2" class="chip ok">Server online</span></div></aside>
+<div>
+<header class="top"><div class="brand"><div class="logo"><svg class="ic"><use href="#i-heart"/></svg></div><div><b>Sahaya Care</b><small>Caregiver console</small></div></div><span id="srv" class="chip ok">Online</span></header>
+<main>
+<div id="soundBanner" class="sb">Alert sound is off. Tap anywhere on this page to turn it on.</div>
+<section class="tab on" id="tab-alerts">
+ <h2>Alerts</h2>
+ <div class="kpis" id="stats"></div>
+ <div class="bar"><button class="s" id="snd">Turn on alert sound</button><button class="s" id="rst">Clear all alerts</button><span class="m" id="ci"></span></div>
+ <div id="mid"></div>
+ <div id="list"></div>
+</section>
+<section class="tab" id="tab-meds">
+ <h2>Medicine schedule</h2>
+ <div class="card" style="margin-top:0"><p class="m" style="margin:0 0 8px">The server raises an alert if a dose is not marked as taken in time.</p>
+  <div id="meds"></div>
+  <div class="bar"><input id="mn" placeholder="Medicine name" style="flex:1;min-width:140px"><input id="mt" type="time" value="08:00"><button class="g" id="madd">Add medicine</button></div></div>
+</section>
+<section class="tab" id="tab-people">
+ <h2>Contacts and messages</h2>
+ <div class="card" style="margin-top:0"><h3>Who gets alerted</h3><p class="m" style="margin:0 0 6px">Priority 1 is alerted first. Priority 2 is alerted if nobody responds.</p>
+  <div id="contacts"></div>
+  <div class="bar"><input id="cn" placeholder="Name" style="width:130px"><input id="cp" placeholder="Phone, e.g. 919876543210" style="flex:1;min-width:150px"><select id="cr"><option value="1">Priority 1</option><option value="2">Priority 2</option></select><button class="g" id="add">Add contact</button></div></div>
+ <div class="card"><h3>Messages sent</h3><p class="m" style="margin:0 0 6px">Text messages sent by the server. Shown as simulated until a Twilio account is connected.</p><div id="out"></div></div>
+</section>
+<section class="tab" id="tab-insights">
+ <h2>Insights</h2>
+ <div class="card" style="margin-top:0"><h3>Alerts by type</h3><div id="byType"></div></div>
+ <div class="card"><h3>How fast the family responded</h3><div id="respT"></div></div>
+ <div class="card"><h3>Medicines taken in the last 7 days</h3><div id="adh"></div><p class="m" style="margin:6px 0 0">Compared with the current medicine list.</p></div>
+ <div class="card"><h3>How they felt at recent check-ins</h3><div id="moods"></div></div>
+</section>
+<section class="tab" id="tab-ai">
+ <h2>AI engine</h2>
+ <div class="card" style="margin-top:0"><p class="m" style="margin:0 0 8px">Tests how well the server understands emergency phrases in English, Hindi and Telugu.</p>
+  <button id="ev">Run evaluation</button><div id="evr" style="margin-top:12px"></div></div>
+</section>
+</main></div></div>
+<nav class="bottom">
+ <button class="on" data-tab="alerts"><svg class="ic"><use href="#i-bell"/></svg>Alerts</button>
+ <button data-tab="meds"><svg class="ic"><use href="#i-pill"/></svg>Medicines</button>
+ <button data-tab="people"><svg class="ic"><use href="#i-users"/></svg>Contacts</button>
+ <button data-tab="ai"><svg class="ic"><use href="#i-chart"/></svg>AI engine</button>
+ <button data-tab="insights"><svg class="ic"><use href="#i-pulse"/></svg>Insights</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);let seen=null,sound=false,hasNew=false,alarm=null,keep=null;const openSet=new Set();
+const L={ambulance:'Ambulance / medical',police:'Police',fire:'Fire',family:'Family',caregiver:'Caregiver',medicine:'Medicine request',fall:'Fall detected',inactivity:'No movement',missed_checkin:'Missed check-in',missed_dose:'Missed medicine',wellbeing:'Not feeling well'};
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+function show(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function wav(n,fn,sr){const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>[...t].forEach((c,k)=>v.setUint8(o+k,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let k=0;k<n;k++)v.setInt16(44+k*2,fn(k),true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const tone=()=>{const sr=22050,n=Math.floor(sr*.7),h=n>>1;return wav(n,k=>Math.sin(2*Math.PI*(k<h?880:1175)*k/sr)*22000,sr)};
+async function enableSound(){if(sound)return;sound=true;alarm=new Audio(tone());try{await alarm.play()}catch(e){sound=false;return}
+ try{keep=new Audio(wav(8000,()=>0,8000));keep.loop=true;keep.volume=0.01;await keep.play()}catch(e){}
+ try{if('Notification' in window)Notification.requestPermission()}catch(e){}
+ $('snd').textContent='Alert sound is on (keep this page open)';$('soundBanner').style.display='none'}
+$('snd').onclick=enableSound;$('soundBanner').onclick=enableSound;document.addEventListener('pointerdown',enableSound,{once:true});
+function beep(){if(!sound||!alarm)return;try{alarm.currentTime=0;alarm.play()}catch(e){}}
+function popup(x){try{speechSynthesis.speak(new SpeechSynthesisUtterance('Emergency alert'))}catch(e){}try{if(Notification.permission==='granted')new Notification('Emergency alert',{body:x.message})}catch(e){}}
+setInterval(()=>{if(!sound){const b=$('soundBanner');b.classList.toggle('alarm',hasNew);b.textContent=hasNew?'New emergency alert. Tap here to turn on sound.':'Alert sound is off. Tap anywhere on this page to turn it on.'}if(hasNew){beep();document.title=document.title.startsWith('🚨')?'Sahaya Care':'🚨 NEW ALERT'}else document.title='Sahaya Care'},1500);
+window.ack=async(id,a)=>{await post('/api/alerts/'+id+'/ack',{by:'Family',action:a});load()};
+$('list').addEventListener('toggle',e=>{const d=e.target,id=d.dataset&&d.dataset.id;if(id){d.open?openSet.add(id):openSet.delete(id)}},true);
+function setSrv(ok){['srv','srv2'].forEach(i=>{$(i).className='chip '+(ok?'ok':'bad');$(i).textContent=ok?(i==='srv'?'Online':'Server online'):'Offline'})}
+async function load(){try{
+ const a=await (await fetch('/api/alerts')).json();setSrv(true);
+ hasNew=a.some(x=>x.status==='new');if(seen!==null&&a.length&&a[0].id>seen)popup(a[0]);seen=a.length?a[0].id:0;
+ $('list').innerHTML=a.map(x=>{const t=new Date(x.created*1000).toLocaleTimeString();
+  const map=x.lat!=null?`<a class="b s" href="https://maps.google.com/?q=${x.lat},${x.lng}" target="_blank">Open map</a>`:(x.address?`<div class="m">Address: ${esc(x.address)}</div>`:'');
+  const acts=x.status==='acknowledged'?`<div class="m">✅ ${esc(x.ack_by)}: ${esc(x.ack_action)}</div>`:
+   `<div class="bar" style="margin:8px 0 0"><button class="g" onclick="ack(${x.id},'I am on my way')">On my way</button><button class="r" onclick="ack(${x.id},'Ambulance called')">Ambulance called</button><button class="s" onclick="ack(${x.id},'Called them, they are fine')">Called, they are fine</button>${map}</div>`;
+  const ev=(x.events||[]).map(e=>`<div class="ev">${new Date(e.ts*1000).toLocaleTimeString()}  ${esc(e.kind)}: ${esc(e.detail)}</div>`).join('');
+  return `<div class="card al ${x.status}"><div class="hd"><span class="tag ${x.priority}">${x.priority} priority, ${x.risk}</span><span class="tag ${x.level}">${esc(x.level)}</span><b>${L[x.type]||esc(x.type)}</b></div>
+  <div class="m">Alert ${x.id} at ${t}, ${esc(x.status)}</div><div class="msg">${esc(x.message)}</div>${x.status==='acknowledged'?map:''}${acts}
+  <details data-id="${x.id}" ${openSet.has(String(x.id))?'open':''}><summary>What happened (${(x.events||[]).length} steps)</summary>${ev}</details></div>`}).join('')||'<div class="card empty">No alerts. When someone triggers an emergency, it appears here.</div>';
+ const s=await (await fetch('/api/stats')).json();
+ $('stats').innerHTML=`<div><b>${s.total||0}</b>Alerts</div><div><b>${s.acked||0}</b>Answered</div><div><b>${s.escalated||0}</b>Escalated</div><div><b>${s.avg_response!=null?Math.round(s.avg_response)+'s':'–'}</b>Avg response</div>`;
+ $('ci').textContent=s.last_checkin_minutes_ago!=null?'Last check-in '+s.last_checkin_minutes_ago+' min ago':'No check-in yet';
+ const m=await (await fetch('/api/meds')).json();$('meds').innerHTML=m.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)"><b style="min-width:54px">${esc(x.due)}</b><span style="flex:1">${esc(x.name)}</span><span class="tag ${x.status}">${x.status}</span><button class="s" onclick="delMed(${x.id})">Remove</button></div>`).join('')||'<div class="empty">No medicines yet. Add the first one below.</div>';
+ const c=await (await fetch('/api/contacts')).json();$('contacts').innerHTML=c.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--bd)"><span class="tag ${x.priority==1?'taken':'upcoming'}">Priority ${x.priority}</span> <b>${esc(x.name)}</b> <span class="m">${esc(x.phone)}</span></div>`).join('')||'<div class="empty">No contacts yet. Add the first one below.</div>';
+ const o=await (await fetch('/api/outbox')).json();$('out').innerHTML=o.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--bd);font-size:14px"><span class="m">${new Date(x.ts*1000).toLocaleTimeString()} to ${esc(x.phone)} (${esc(x.mode)})</span><br>${esc(x.body).slice(0,140)}</div>`).join('')||'<div class="empty">No messages yet.</div>';
+const an=await (await fetch('/api/analytics')).json();
+ $('byType').innerHTML=bars(Object.entries(an.by_type).map(([k,v])=>({l:L[k]||k,v})));
+ $('respT').innerHTML=bars(an.response.map(r=>({l:'Alert '+r.id,v:r.seconds,c:'#2E7D32'})),v=>v+'s');
+ $('adh').innerHTML=bars(an.adherence.map(d=>({l:d.day,v:d.expected?100*d.taken/d.expected:0,c:'#00796B'})),v=>Math.round(v)+'%',100);
+ const E={good:'😊',okay:'😐',not_well:'😟'};$('moods').innerHTML=an.moods.length?an.moods.map(m=>`<span style="display:inline-block;text-align:center;margin-right:14px"><span style="font-size:30px">${E[m.mood]||'·'}</span><br><span class="m">${new Date(m.ts*1000).toLocaleDateString([],{day:'numeric',month:'short'})}</span></span>`).join(''):'<div class="empty">No check-ins yet.</div>';
+ const pf=await (await fetch('/api/profile')).json();const rows_=[['Name',pf.name],['Blood group',pf.pBlood],['Conditions',pf.pCond],['Allergies',pf.pAllergy],['Doctor',pf.pDoc]].filter(r=>r[1]);
+ $('mid').innerHTML=rows_.length?`<div class="card"><h3>Medical ID</h3>${rows_.map(r=>`<div style="padding:3px 0"><span class="m">${r[0]}: </span><b>${esc(r[1])}</b></div>`).join('')}</div>`:'';
+}catch(e){setSrv(false);$('list').innerHTML='<div class="card empty">Cannot reach the server. Check that it is running and you are on the same Wi-Fi.</div>'}}
+function bars(rows,fmt,max){const mx=max||Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><span style="width:118px;font-size:13px">${esc(r.l)}</span><div style="flex:1;background:var(--bg);border-radius:8px;height:18px"><div style="width:${Math.max(2,Math.min(100,r.v/mx*100))}%;height:100%;border-radius:8px;background:${r.c||'var(--brand)'}"></div></div><b style="width:50px;text-align:right;font-size:13px">${fmt?fmt(r.v):r.v}</b></div>`).join('')||'<div class="empty">No data yet.</div>'}
+window.delMed=async id=>{await post('/api/meds/'+id+'/delete');load()};
+$('madd').onclick=async()=>{if(!$('mn').value)return;await post('/api/meds',{name:$('mn').value,due:$('mt').value});$('mn').value='';load()};
+$('add').onclick=async()=>{if(!$('cp').value)return;await post('/api/contacts',{name:$('cn').value,phone:$('cp').value,priority:$('cr').value});$('cn').value=$('cp').value='';load()};
+$('rst').onclick=async()=>{if(confirm('Clear all alerts, stats and messages? Contacts and medicines are kept.')){await post('/api/reset');seen=0;load()}};
+$('ev').onclick=async()=>{$('evr').textContent='Running…';const r=await (await fetch('/api/evaluate')).json();const cm=r.confusion,Ls=['critical','distress','normal'];
+ $('evr').innerHTML=`<div class="kpis"><div><b>${r.level_accuracy}%</b>Level accuracy</div><div><b>${r.emergency_recall}%</b>Emergencies caught</div><div><b>${r.false_alarm_rate}%</b>False alarms</div><div><b>${r.type_accuracy}%</b>Type accuracy</div></div>
+ <p class="m">${r.n} phrases: ${r.emergency_phrases} emergencies and ${r.quiet_phrases} everyday phrases. Rows are the expected level, columns are what the engine said.</p>
+ <table><tr><th></th>${Ls.map(l=>'<th>'+l+'</th>').join('')}</tr>${Ls.map(a=>'<tr><th>'+a+'</th>'+Ls.map(b=>'<td>'+cm[a][b]+'</td>').join('')+'</tr>').join('')}</table>
+ <h3 style="margin-top:12px">Phrases it got wrong</h3>${r.failures.map(f=>`<div class="ev">“${esc(f.text)}”: expected ${esc(f.expected)}, got ${esc(f.got)}</div>`).join('')||'None'}`};
+load();setInterval(load,3000);
+</script></body></html>

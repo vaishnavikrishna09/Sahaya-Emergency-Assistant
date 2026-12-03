@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284B">
+<title>Sahaya: Emergency Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14284B;--brand:#2B50AA;--bg:#EEF2F7;--card:#fff;--fg:#14213A;--mut:#5B6B80;--bd:#DCE3EC;--ok:#2E7D32;--bad:#C62828;--warn:#E65100;
+--font:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1524;--card:#16213A;--fg:#EDF2FA;--mut:#9DB0C8;--bd:#263553;--brand:#7C9BEA}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+.shell{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+header.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-size:19px;display:block;line-height:1.1}.brand small{opacity:.75;font-size:12px}
+.logo{width:38px;height:38px;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center}
+.chip{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.chip.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE37D;margin-right:6px}
+.chip.bad::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF8A80;margin-right:6px}
+.hr{display:flex;align-items:center;gap:8px}.hl{width:auto;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:20px;padding:7px 10px;font:700 14px var(--font)}.hl option{color:#14213A}
+main{padding:14px}
+.tab{display:none}.tab.on{display:block}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font-size:26px;margin:6px 0 2px}h2{font-size:19px;margin:0 0 8px}h2.sec{margin:6px 2px 10px}
+.hello p{margin:0 0 12px;color:var(--mut)}
+.mic{position:relative;width:100%;border:0;border-radius:22px;background:var(--ink);color:#fff;font:700 20px var(--font);padding:20px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;overflow:hidden}
+.mic .ic{font-size:28px}.mic.on{background:#B71C1C}
+.mic .pulse{position:absolute;inset:0;border-radius:22px;box-shadow:0 0 0 0 rgba(43,80,170,.55);animation:pl 2.6s ease-out infinite}
+.mic.on .pulse{box-shadow:0 0 0 0 rgba(255,138,128,.7)}
+@keyframes pl{to{box-shadow:0 0 0 22px rgba(43,80,170,0)}}
+@media (prefers-reduced-motion:reduce){.mic .pulse{animation:none}}
+.lang{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;width:100%}
+.lang select{width:auto}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{border:0;border-radius:22px;color:#fff;font:700 21px var(--font);padding:22px 10px;min-height:128px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.big .ic{font-size:38px}.big small{font-weight:400;font-size:13px;opacity:.92}
+.big:active{transform:scale(.98)}
+.amb{background:#C62828}.pol{background:#E65100}.fire{background:#7B1FA2}.fam{background:#2E7D32}.care{background:#1565C0}.med{background:#00796B}
+.sos112{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:2px solid var(--bad);color:var(--bad);border-radius:18px;padding:16px;font-weight:700;font-size:20px;text-decoration:none}
+.sos112 .ic{font-size:24px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:14px}
+.card h2{margin-bottom:6px}
+.sub{color:var(--mut);font-size:14px}
+button.s{border:1.5px solid var(--bd);background:var(--card);color:var(--fg);border-radius:12px;padding:12px 16px;font:700 16px var(--font);cursor:pointer;min-height:46px}
+button.p{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:13px 18px;font:700 17px var(--font);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 2px}
+#result h2{font-size:20px}
+a.lnk{display:inline-flex;align-items:center;margin:8px 8px 0 0;padding:15px 20px;border-radius:14px;background:var(--brand);color:#fff;text-decoration:none;font-size:18px;font-weight:700}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;color:#fff}
+.critical{background:#C62828}.distress{background:#E65100}.normal{background:#2E7D32}
+.stat{display:flex;gap:8px}.stat div{flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:10px 4px;font-size:13px;color:var(--mut)}.stat b{font-size:24px;display:block;color:var(--fg)}
+.log div{border-top:1px solid var(--bd);padding:10px 0;font-size:14px}.log div:first-child{border-top:0}
+#ov{display:none;position:fixed;inset:0;background:#A91B1B;color:#fff;z-index:20;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#ov.show{display:flex}#cd{font-size:130px;font-weight:700;line-height:1}
+#ov button{margin-top:26px;font:700 28px var(--font);padding:22px 56px;border-radius:18px;border:0;background:#fff;color:#A91B1B}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{display:flex;width:100%;max-width:560px}
+nav.tabs button{flex:1;border:0;background:none;color:var(--mut);font:700 12px var(--font);padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border-top:3px solid transparent}
+nav.tabs .ic{font-size:24px}nav.tabs button.on{color:var(--brand);border-top-color:var(--brand)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol>
+<symbol id="i-police" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-care" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+</defs></svg>
+
+<div class="shell">
+<header class="top"><div class="brand"><div class="logo"><svg class="ic" style="font-size:24px"><use href="#i-heart"/></svg></div><div><b>Sahaya</b><small>Emergency assistant</small></div></div>
+<div class="hr"><select id="lang" class="hl" aria-label="Language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="te-IN">తెలుగు</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ta-IN">தமிழ்</option></select><span id="srv" class="chip">Connecting…</span></div></header>
+<main>
+<section class="tab on" id="tab-home">
+ <div class="hello"><h1 id="hello">Hello</h1><p data-i="sub">Tap a button below, or say “Emergency”. Your family is told straight away.</p></div>
+ <button id="mic" class="mic"><span class="pulse"></span><svg class="ic"><use href="#i-mic"/></svg><span data-i="mic">Tap and say “Emergency”</span></button>
+ <div class="lang"><span id="heard" class="sub">Heard: —</span></div>
+ <div class="grid">
+  <button class="big amb" data-t="ambulance"><svg class="ic"><use href="#i-heart"/></svg><span data-i="amb">Ambulance</span><small data-i="ambS">Medical help</small></button>
+  <button class="big pol" data-t="police"><svg class="ic"><use href="#i-police"/></svg><span data-i="pol">Police</span><small data-i="polS">Safety help</small></button>
+  <button class="big fire" data-t="fire"><svg class="ic"><use href="#i-flame"/></svg><span data-i="fire">Fire</span><small data-i="fireS">Fire emergency</small></button>
+  <button class="big fam" data-t="family"><svg class="ic"><use href="#i-users"/></svg><span data-i="fam">Family</span><small data-i="famS">Call son or daughter</small></button>
+  <button class="big care" data-t="caregiver"><svg class="ic"><use href="#i-care"/></svg><span data-i="care">Caregiver</span><small data-i="careS">Health assistance</small></button>
+  <button class="big med" id="medBtn"><svg class="ic"><use href="#i-pill"/></svg><span data-i="med">Medicine</span><small data-i="medS">Ask for my medicine</small></button>
+ </div>
+ <a class="sos112" href="tel:112"><svg class="ic"><use href="#i-phone"/></svg><span data-i="c112">Call 112 now</span></a>
+ <div class="card" id="result" style="display:none"></div>
+</section>
+
+<section class="tab" id="tab-meds">
+ <h2 class="sec">Today’s medicines</h2>
+ <div class="card" style="margin-top:0"><div id="meds" class="sub">Loading…</div></div>
+ <p class="sub" style="margin:12px 4px">Tap Taken after each dose. If a dose is missed, your family is told.</p>
+</section>
+
+<section class="tab" id="tab-safety">
+ <h2 class="sec">Automatic protection</h2>
+ <div class="card" style="margin-top:0"><h2>Fall detection</h2><div class="sub" style="margin-bottom:8px">Starts an “Are you OK?” countdown if the phone detects a hard fall.</div>
+  <div class="row"><button class="s" id="fallOn">Turn on</button><button class="s" id="fallSim">Test a fall</button></div></div>
+ <div class="card"><h2>No-movement alert</h2><div class="sub" style="margin-bottom:8px">Alerts your family if the phone is untouched for too long.</div>
+  <div class="row"><button class="s" id="inOn">Start monitor</button><input id="inSec" type="number" value="30" min="10" style="width:90px" aria-label="Seconds"><span class="sub">seconds (demo)</span></div></div>
+ <div class="card"><h2>How are you today?</h2><div class="sub" style="margin-bottom:8px">Tap one. Your family will see it.</div><div class="row"><button class="s" data-mood="good">😊 Good</button><button class="s" data-mood="okay">😐 Okay</button><button class="s" data-mood="not_well">😟 Not well</button></div><div id="ciMsg" class="sub" style="margin-top:8px"></div></div>
+ <div id="auto" class="sub" style="margin:10px 4px">Fall detection: off · Inactivity monitor: off</div>
+ <div class="card"><h2>Try a phrase</h2><div class="sub" style="margin-bottom:8px">Speak or type what a person might say. This shows how the assistant understands it, without sending an alert.</div>
+  <input id="txt" placeholder="For example: I have chest pain, help"><div class="row" style="margin-top:8px"><button class="p" id="clsBtn">Check phrase</button><button class="s" id="clsMic">🎤 Speak</button></div>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" id="trig" style="width:auto"> Also send it as a real alert</label>
+  <div id="clsOut" style="margin-top:10px;font-size:17px"></div>
+  <div class="sub" style="margin-top:8px">Understands English, Hindi, Telugu, Kannada and Tamil. The microphone uses the language chosen on Home.</div></div>
+</section>
+
+<section class="tab" id="tab-history">
+ <h2 class="sec">Activity</h2>
+ <div class="card" style="margin-top:0"><div class="stat"><div><b id="mT">0</b>Alerts</div><div><b id="mS">0</b>Sent</div><div><b id="mC">0</b>Cancelled</div><div><b id="mF">0%</b>False alarms</div></div>
+  <div class="row" style="margin-top:10px;justify-content:space-between"><span class="sub">Cancelled alerts count as false alarms.</span><button class="s" id="reset">Reset</button></div></div>
+ <div class="card"><h2>Alert history</h2><div class="log" id="log"><div class="sub">No alerts yet.</div></div></div>
+</section>
+
+<section class="tab" id="tab-settings">
+ <h2 class="sec">My details</h2>
+ <div class="card" style="margin-top:0">
+  <label for="uName">Name of the person using this app</label><input id="uName">
+  <label for="uPhone">Family or caregiver phone that receives alerts (with country code)</label><input id="uPhone" type="tel" placeholder="919876543210">
+  <label for="uMeds">My regular medicines</label><textarea id="uMeds" rows="2"></textarea>
+  <label for="uAddr">Home address (shared if GPS is unavailable)</label><textarea id="uAddr" rows="2"></textarea>
+  <h2 style="margin:18px 0 2px">Medical ID</h2><div class="sub">Shared with your family in every emergency alert.</div>
+  <label for="pBlood">Blood group</label><select id="pBlood"><option value="">Not set</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+  <label for="pCond">Health conditions</label><input id="pCond" placeholder="For example: diabetes, high blood pressure">
+  <label for="pAllergy">Allergies</label><input id="pAllergy" placeholder="For example: penicillin">
+  <label for="pDoc">Doctor and phone</label><input id="pDoc" placeholder="Dr. Rao, 9876543210">
+  <div class="row" style="margin-top:12px"><button class="p" id="save">Save changes</button><span id="saved" class="sub"></span></div>
+ </div>
+</section>
+</main>
+</div>
+
+<nav class="tabs"><div class="in">
+ <button class="on" data-tab="home"><svg class="ic"><use href="#i-home"/></svg><span data-i="tHome">Home</span></button>
+ <button data-tab="meds"><svg class="ic"><use href="#i-pill"/></svg><span data-i="tMeds">Medicines</span></button>
+ <button data-tab="safety"><svg class="ic"><use href="#i-shield"/></svg><span data-i="tSafety">Safety</span></button>
+ <button data-tab="history"><svg class="ic"><use href="#i-clock"/></svg><span data-i="tAct">Activity</span></button>
+ <button data-tab="settings"><svg class="ic"><use href="#i-sliders"/></svg><span data-i="tSet">Settings</span></button>
+</div></nav>
+
+<div id="ov" role="alertdialog" aria-live="assertive"><div id="ovT" style="font-size:26px;font-weight:700"></div><div id="cd">10</div><div id="ovS" style="font-size:19px;margin-top:8px"></div><button id="cancel" data-i="stop">STOP</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cfg={name:'Amma',phone:'',meds:'BP tablet (morning), Metformin (night)',addr:''};
+let stats={t:0,s:0,c:0}, logs=[], timer=null, pend=null;
+try{const c=localStorage.getItem('cfg');if(c)cfg=JSON.parse(c);const s=localStorage.getItem('stats');if(s)stats=JSON.parse(s);const l=localStorage.getItem('logs');if(l)logs=JSON.parse(l)}catch(e){}
+$('uName').value=cfg.name;$('uPhone').value=cfg.phone;$('uMeds').value=cfg.meds;$('uAddr').value=cfg.addr||'';
+$('save').onclick=()=>{cfg={name:$('uName').value,phone:$('uPhone').value.replace(/\D/g,''),meds:$('uMeds').value,addr:$('uAddr').value};try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}$('saved').textContent='Saved ✓'};
+
+// ---------- Classifier (keywords; English / Hindi / Telugu) ----------
+const W={
+critical:['help','emergency','can’t breathe','cannot breathe','chest pain','heart attack','unconscious','bleeding','i fell','fallen','fall down','stroke','bachao','madad','sahayata','बचाओ','मदद','सहायता','सीने में दर्द','सांस','గుండె','సహాయం','కాపాడండి','ఎమర్జెన్సీ','ఊపిరి','పడిపోయాను'],
+distress:['pain','dizzy','weak','not well','scared','vomit','fever','tired','दर्द','चक्कर','कमज़ोर','నొప్పి','తల తిరుగుతోంది','నీరసం','భయం'],
+fire:['fire','smoke','aag','आग','धुआं','నిప్పు','మంటలు','పొగ'],
+police:['police','thief','robber','intruder','chor','पुलिस','चोर','పోలీస్','దొంగ'],
+family:['son','daughter','family','beta','बेटा','बेटी','కొడుకు','కూతురు'],
+caregiver:['caregiver','nurse','doctor','डॉक्टर','నర్స్','డాక్టర్'],
+medicine:['medicine','tablet','pills','dawai','दवा','दवाई','మందులు','మాత్రలు'],
+medical:['chest','breath','bleed','fell','fall','ambulance','stroke','अस्पताल','एम्बुलेंस','అంబులెన్స్','గుండె','ఊపిరి','పడి']};
+const EXTRA={critical:['इमरजेंसी','एमरजेंसी','ಎಮರ್ಜೆನ್ಸಿ','எமர்ஜென்சி','ಸಹಾಯ','ಕಾಪಾಡಿ','ಎದೆ ನೋವು','ಉಸಿರಾಟ','ಬಿದ್ದೆ','உதவி','காப்பாற்று','நெஞ்சு வலி','மூச்சு','விழுந்துவிட்டேன்'],distress:['ನೋವು','ತಲೆ ಸುತ್ತು','ಜ್ವರ','வலி','தலைசுற்றல்','காய்ச்சல்'],fire:['ಬೆಂಕಿ','ಹೊಗೆ','தீ பிடித்','நெருப்பு','புகை'],police:['ಪೊಲೀಸ್','ಕಳ್ಳ','போலீஸ்','திருடன்'],family:['ಮಗ','ಮಗಳು','மகன்','மகள்'],caregiver:['ನರ್ಸ್','ಡಾಕ್ಟರ್','நர்ஸ்','டாக்டர்'],medicine:['ಔಷಧ','ಮಾತ್ರೆ','ಮೆಡಿಸಿನ್','ಟ್ಯಾಬ್ಲೆಟ್','మెడిసిన్','मेडिसिन','மருந்து','மாத்திரை','மெடிசின்'],medical:['ಆಂಬ್ಯುಲೆನ್ಸ್','ಎದೆ','ஆம்புலன்ஸ்','நெஞ்சு']};
+Object.keys(EXTRA).forEach(k=>W[k].push(...EXTRA[k]));
+const has=(s,k)=>W[k].some(w=>s.includes(w));
+function classify(raw){const s=raw.toLowerCase().replace(/[’']/g,'’');
+ let type='ambulance',level='normal';
+ if(has(s,'medicine'))return{type:'medicine',level:'normal'};
+ if(has(s,'fire'))type='fire';else if(has(s,'police'))type='police';
+ else if(has(s,'medical')||has(s,'critical')||has(s,'distress'))type='ambulance';
+ else if(has(s,'caregiver'))type='caregiver';else if(has(s,'family'))type='family';
+ if(has(s,'critical')||has(s,'fire')||has(s,'police'))level='critical';
+ else if(has(s,'distress')||has(s,'medical'))level='distress';
+ else if(has(s,'family')||has(s,'caregiver'))level='distress';
+ return{type,level}}
+const LBL={ambulance:'Ambulance / medical',police:'Police',fire:'Fire',family:'Family',caregiver:'Caregiver',medicine:'Medicine request',fall:'Fall detected',inactivity:'Inactivity'};
+const AID={
+ambulance:['Stay calm and sit or lie down where you are.','Unlock the front door if you can.','Do not eat or drink. Help is being contacted.'],
+police:['Move to a locked room if you can.','Do not open the door to strangers.','Keep your phone with you. Help is being contacted.'],
+fire:['Leave the building now. Do not use the lift.','Stay low if there is smoke.','Close doors behind you. Call 112 outside.'],
+family:['Your family has been told. Stay where you are.'],
+caregiver:['Your caregiver has been told. Sit down and rest.'],
+fall:['Do not get up quickly. Check for pain or bleeding.','Press firmly on any bleeding wound with a cloth.','If you cannot move, stay still. Help is on the way.'],
+inactivity:['Your family is checking on you.']};
+
+// ---------- Location ----------
+function getLoc(){return new Promise(r=>{if(!navigator.geolocation)return r(null);
+ navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{timeout:6000,maximumAge:60000})})}
+
+// ---------- Countdown + alert ----------
+function start(type,level,src){
+ if(pend)return;pend={type,level,src};let n=10;
+ $('ovT').textContent=(type==='fall'?t('fallQ'):type==='inactivity'?t('moveQ'):LBL[type])+' — '+t('sending');
+ $('ovS').textContent=t('ovS');$('cd').textContent=n;$('ov').classList.add('show');
+ if(navigator.vibrate)navigator.vibrate([300,150,300]);
+ listenStop();
+ timer=setInterval(()=>{n--;$('cd').textContent=n;if(n<=0){clearInterval(timer);finish(true)}},1000)}
+$('cancel').onclick=()=>{clearInterval(timer);finish(false)};
+async function finish(send){$('ov').classList.remove('show');stopRec();const p=pend;pend=null;if(!p)return;
+ stats.t++;send?stats.s++:stats.c++;saveStats();
+ const loc=await getLoc();const time=new Date().toLocaleTimeString();
+ const maps=loc?`https://maps.google.com/?q=${loc.lat},${loc.lng}`:'';
+ let msg;
+ if(p.type==='medicine')msg=`${cfg.name} needs regular medicine: ${cfg.meds}.`;
+ else msg=`EMERGENCY (${p.level}): ${cfg.name} — ${LBL[p.type]}. Trigger: ${p.src}.`;
+ if(maps)msg+=` Location: ${maps}`;else msg+=' GPS unavailable.'+(cfg.addr?' Home address: '+cfg.addr:'');
+ const mi=medID();if(mi&&p.type!=='medicine')msg+=' Medical ID: '+mi;logs.unshift({time,p,send,msg,loc});renderLog();
+ const r=$('result');r.style.display='block';
+ if(!send){r.innerHTML='<h2>Alert cancelled</h2><div class="sub">Counted as a false alarm.</div>';say('cancelled');return}
+ const ph=cfg.phone;const aid=(AID[p.type]||[]).map(x=>`<li>${x}</li>`).join('');
+ r.innerHTML=`<h2>✅ ${p.type==='medicine'?'Medicine request':'Alert'} sent to family</h2><div id="ackBox" class="sub" style="font-size:15px;font-weight:600">Sending to server…</div>
+ <span class="tag ${p.level}">${p.level}</span> ${LBL[p.type]}<div class="sub" style="margin-top:6px">${msg.replace(/</g,'&lt;')}</div>
+ ${aid?`<h2 style="margin-top:8px">What to do now</h2><ul style="margin:0;padding-left:20px">${aid}</ul>`:''}
+ <div style="margin-top:8px"><a class="lnk" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank">Send on WhatsApp</a>
+ <a class="lnk" href="sms:${ph}?body=${encodeURIComponent(msg)}">Send SMS</a>
+ ${maps?`<a class="lnk" href="${maps}" target="_blank">Open map</a>`:''}
+ ${p.type!=='medicine'?'<a class="lnk" style="background:#000" href="tel:112">Call 112</a>':''}</div>
+ ${p.type==='ambulance'&&maps?`<div style="margin-top:6px"><a class="lnk" style="background:#00796b" href="https://www.google.com/maps/search/hospitals/@${loc.lat},${loc.lng},14z" target="_blank">Nearby hospitals</a></div>`:''}`;
+ r.scrollIntoView({behavior:'smooth'});pushAlert(p,msg,loc)}
+function saveStats(){try{localStorage.setItem('stats',JSON.stringify(stats))}catch(e){}renderStats()}
+function renderStats(){$('mT').textContent=stats.t;$('mS').textContent=stats.s;$('mC').textContent=stats.c;$('mF').textContent=stats.t?Math.round(stats.c/stats.t*100)+'%':'0%'}
+function renderLog(){try{localStorage.setItem('logs',JSON.stringify(logs.slice(0,50)))}catch(e){}$('log').innerHTML=logs.map(l=>`<div><b>${l.time}</b> <span class="tag ${l.p.level}">${l.p.level}</span> ${LBL[l.p.type]} — ${l.send?'sent':'cancelled'}<br><span class="sub">${l.msg.replace(/</g,'&lt;')}</span></div>`).join('')||'<div class="sub">No alerts yet.</div>'}
+renderStats();renderLog();
+$('reset').onclick=()=>{stats={t:0,s:0,c:0};logs=[];saveStats();renderLog();$('result').style.display='none'};
+
+// ---------- Backend ----------
+async function pushAlert(p,msg,loc){const box=()=>document.getElementById('ackBox');say('sent');
+ const body={person:cfg.name,type:p.type,level:p.level,source:p.src,message:msg,lat:loc?loc.lat:null,lng:loc?loc.lng:null,address:cfg.addr||''};
+ try{const r=await fetch('/api/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(box())box().textContent='Alert #'+j.id+' received by server. Waiting for family…';
+  let n=0;const iv=setInterval(async()=>{n++;try{const a=await (await fetch('/api/alerts/'+j.id)).json();
+   if(a.status==='acknowledged'){clearInterval(iv);say('ack');if(box())box().textContent='✅ '+a.ack_by+': '+a.ack_action;if(navigator.vibrate)navigator.vibrate([200,100,200])}
+   else if(a.status==='escalated'&&box())box().textContent='No reply yet. Alert escalated to the next contact.'}catch(e){}if(n>200)clearInterval(iv)},3000)}
+ catch(e){qSet(qGet().concat([body]));if(box())box().textContent='No connection. Your alert is saved and will be sent automatically when the connection returns. Use the buttons below to send manually now.'}}
+
+async function remoteClassify(t){try{const c=new AbortController();setTimeout(()=>c.abort(),2500);
+ const r=await fetch('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t}),signal:c.signal});return await r.json()}catch(e){return classify(t)}}
+async function loadMeds(){try{const m=await (await fetch('/api/meds')).json();
+ $('meds').innerHTML=m.length?m.map(x=>`<div class="row" style="justify-content:space-between;padding:6px 0;font-size:16px"><span>${x.due} · ${x.name.replace(/</g,'&lt;')} ${x.status==='missed'?'⚠️':''}</span>${x.taken_today?'✅ Taken':`<button class="s" onclick="takeMed(${x.id})">Taken</button>`}</div>`).join(''):'No medicines scheduled. Family can add them on the caregiver page.'}catch(e){}}
+async function takeMed(id){await fetch('/api/meds/'+id+'/taken',{method:'POST'});loadMeds()}
+loadMeds();setInterval(loadMeds,30000);
+
+// ---------- Buttons ----------
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t,'critical','touch button'));
+$('medBtn').onclick=()=>start('medicine','normal','touch button');
+
+// ---------- Voice ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,stopMode=false;
+async function handle(t){$('heard').textContent='Heard ('+$('lang').selectedOptions[0].text+'): “'+t+'”';
+ if(pend){if(/stop|cancel|no|रुको|नहीं|ఆపు|వద్దు|ನಿಲ್ಲಿಸಿ|ಬೇಡ|நிறுத்து|வேண்டாம்/.test(t.toLowerCase())){clearInterval(timer);finish(false)}return}
+ const c=await remoteClassify(t);
+ if(c.level==='normal'&&c.type!=='medicine'){$('heard').textContent+=' → normal, no alert';return}
+ start(c.type,c.level,'voice: '+t)}
+$('mic').onclick=()=>{if(!SR){alert('Voice recognition is not supported in this browser. Use Chrome, or type below.');return}
+ if(rec){stopRec();return}startRec(false)};
+function startRec(stop){rec=new SR();rec.lang=$('lang').value;rec.interimResults=false;rec.continuous=!stop;stopMode=stop;
+ rec.onresult=e=>handle(e.results[e.results.length-1][0].transcript);
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')$('heard').textContent='Microphone problem: '+e.error+'. Check the language and allow the microphone.'};
+ rec.onend=()=>{if(rec&&!stop&&$('mic').classList.contains('on'))try{rec.start()}catch(x){}else if(stop)rec=null};
+ try{rec.start();if(!stop){$('mic').classList.add('on');$('mic').lastElementChild.textContent=t('listening')}}catch(x){}}
+function stopRec(){if(rec){const r=rec;rec=null;try{r.stop()}catch(x){}}$('mic').classList.remove('on');$('mic').lastElementChild.textContent=t('mic')}
+function listenStop(){if(!SR)return;stopRec();startRec(true)}
+async function runCheck(){const t=$('txt').value.trim();if(!t)return;const c=await remoteClassify(t);
+ const words=(c.matched||[]).map(w=>String(w).replace(/</g,'&lt;')).join(', ');
+ $('clsOut').innerHTML=`<span class="sub">Language used: ${$('lang').selectedOptions[0].text}</span><br><span class="tag ${c.level}">${c.level}</span> ${LBL[c.type]||c.type}`+(words?`<br><span class="sub">Words noticed: ${words}</span>`:'<br><span class="sub">No emergency words noticed.</span>');
+ if($('trig').checked&&(c.level!=='normal'||c.type==='medicine'))start(c.type,c.level,'voice: '+t)}
+$('clsBtn').onclick=runCheck;$('txt').addEventListener('keydown',e=>{if(e.key==='Enter')runCheck()});
+let rec2=null;
+$('clsMic').onclick=()=>{if(!SR){$('clsOut').textContent='Voice input is not supported in this browser. Please use Chrome.';return}
+ if(rec2){try{rec2.stop()}catch(e){}return}
+ if(rec)stopRec();
+ rec2=new SR();rec2.lang=$('lang').value;rec2.interimResults=false;rec2.continuous=false;
+ $('clsMic').textContent='🎤 Listening in '+$('lang').selectedOptions[0].text+'…';$('clsOut').textContent='';
+ rec2.onresult=e=>{$('txt').value=e.results[0][0].transcript;runCheck()};
+ rec2.onerror=e=>{if(e.error!=='aborted')$('clsOut').textContent='Microphone problem: '+e.error+'. Allow the microphone and check the language on Home.'};
+ rec2.onend=()=>{rec2=null;$('clsMic').textContent='🎤 Speak'};
+ try{rec2.start()}catch(e){rec2=null;$('clsMic').textContent='🎤 Speak'}};
+
+// ---------- Fall detection ----------
+let freefall=0,fallOn=false,inOn=false,lastMove=Date.now();
+function status(){$('auto').textContent='Fall detection: '+(fallOn?'on':'off')+' · Inactivity monitor: '+(inOn?'on':'off')}
+$('fallOn').onclick=async()=>{try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}}catch(e){}
+ fallOn=true;status();window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;
+ const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2),now=Date.now();
+ if(Math.abs(m-9.8)>2)lastMove=now;
+ if(m<3)freefall=now;if(m>25&&now-freefall<1000&&fallOn&&!pend){freefall=0;start('fall','critical','accelerometer')}})};
+$('fallSim').onclick=()=>start('fall','critical','simulated fall');
+
+// ---------- Inactivity ----------
+['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>lastMove=Date.now()));
+$('inOn').onclick=()=>{inOn=!inOn;lastMove=Date.now();$('inOn').textContent=inOn?'Stop inactivity monitor':'Start inactivity monitor';status()};
+setInterval(()=>{if(inOn&&!pend&&(Date.now()-lastMove)/1000>=+$('inSec').value){lastMove=Date.now();start('inactivity','distress','no movement')}},1000);
+
+const I={
+en:{sub:'Tap a button below, or say “Emergency”. Your family is told straight away.',mic:'Tap and say “Emergency”',listening:'Listening… tap to stop',amb:'Ambulance',ambS:'Medical help',pol:'Police',polS:'Safety help',fire:'Fire',fireS:'Fire emergency',fam:'Family',famS:'Call son or daughter',care:'Caregiver',careS:'Health assistance',med:'Medicine',medS:'Ask for my medicine',c112:'Call 112 now',tHome:'Home',tMeds:'Medicines',tSafety:'Safety',tAct:'Activity',tSet:'Settings',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',stop:'STOP',ovS:'Press STOP or say “stop” to cancel',sending:'sending in',fallQ:'Fall detected. Are you OK?',moveQ:'No movement. Are you OK?'},
+hi:{sub:'नीचे कोई बटन दबाएँ या “Emergency” बोलें। आपके परिवार को तुरंत सूचित किया जाएगा।',mic:'दबाएँ और “Emergency” बोलें',listening:'सुन रहा हूँ… रोकने के लिए दबाएँ',amb:'एम्बुलेंस',ambS:'चिकित्सा सहायता',pol:'पुलिस',polS:'सुरक्षा सहायता',fire:'आग',fireS:'आग की आपात स्थिति',fam:'परिवार',famS:'बेटे या बेटी को बुलाएँ',care:'देखभालकर्ता',careS:'स्वास्थ्य सहायता',med:'दवा',medS:'मेरी दवा माँगें',c112:'अभी 112 पर कॉल करें',tHome:'होम',tMeds:'दवाइयाँ',tSafety:'सुरक्षा',tAct:'गतिविधि',tSet:'सेटिंग्स',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',stop:'रुकें',ovS:'रद्द करने के लिए रुकें दबाएँ या “stop” बोलें',sending:'भेजा जा रहा है',fallQ:'गिरना पता चला। क्या आप ठीक हैं?',moveQ:'कोई हलचल नहीं। क्या आप ठीक हैं?'},
+te:{sub:'క్రింద ఉన్న బటన్ నొక్కండి లేదా “Emergency” అని చెప్పండి. మీ కుటుంబానికి వెంటనే తెలియజేస్తాము.',mic:'నొక్కి “Emergency” అని చెప్పండి',listening:'వింటున్నాను… ఆపడానికి నొక్కండి',amb:'అంబులెన్స్',ambS:'వైద్య సహాయం',pol:'పోలీస్',polS:'భద్రతా సహాయం',fire:'అగ్ని',fireS:'అగ్ని ప్రమాదం',fam:'కుటుంబం',famS:'కొడుకు లేదా కూతురికి కాల్',care:'సంరక్షకుడు',careS:'ఆరోగ్య సహాయం',med:'మందులు',medS:'నా మందులు కావాలి',c112:'ఇప్పుడే 112కు కాల్ చేయండి',tHome:'హోమ్',tMeds:'మందులు',tSafety:'భద్రత',tAct:'కార్యకలాపం',tSet:'సెట్టింగ్స్',gm:'శుభోదయం',ga:'శుభ మధ్యాహ్నం',ge:'శుభ సాయంత్రం',stop:'ఆపండి',ovS:'రద్దు చేయడానికి ఆపండి నొక్కండి లేదా “stop” అనండి',sending:'పంపుతున్నాము',fallQ:'పడిపోవడం గుర్తించబడింది. మీరు బాగున్నారా?',moveQ:'కదలిక లేదు. మీరు బాగున్నారా?'},
+kn:{sub:'ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ಅಥವಾ “Emergency” ಎಂದು ಹೇಳಿ. ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ತಕ್ಷಣ ತಿಳಿಸಲಾಗುತ್ತದೆ.',mic:'ಒತ್ತಿ “Emergency” ಎಂದು ಹೇಳಿ',listening:'ಕೇಳುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಒತ್ತಿ',amb:'ಆಂಬ್ಯುಲೆನ್ಸ್',ambS:'ವೈದ್ಯಕೀಯ ಸಹಾಯ',pol:'ಪೊಲೀಸ್',polS:'ಸುರಕ್ಷತಾ ಸಹಾಯ',fire:'ಬೆಂಕಿ',fireS:'ಬೆಂಕಿ ಅಪಘಾತ',fam:'ಕುಟುಂಬ',famS:'ಮಗ ಅಥವಾ ಮಗಳಿಗೆ ಕರೆ',care:'ಆರೈಕೆದಾರ',careS:'ಆರೋಗ್ಯ ಸಹಾಯ',med:'ಔಷಧ',medS:'ನನ್ನ ಔಷಧ ಬೇಕು',c112:'ಈಗಲೇ 112ಗೆ ಕರೆ ಮಾಡಿ',tHome:'ಮುಖಪುಟ',tMeds:'ಔಷಧಗಳು',tSafety:'ಸುರಕ್ಷತೆ',tAct:'ಚಟುವಟಿಕೆ',tSet:'ಸೆಟ್ಟಿಂಗ್ಸ್',gm:'ಶುಭೋದಯ',ga:'ಶುಭ ಮಧ್ಯಾಹ್ನ',ge:'ಶುಭ ಸಂಜೆ',stop:'ನಿಲ್ಲಿಸಿ',ovS:'ರದ್ದುಮಾಡಲು ನಿಲ್ಲಿಸಿ ಒತ್ತಿ ಅಥವಾ “stop” ಎನ್ನಿ',sending:'ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ',fallQ:'ಬಿದ್ದಿರುವುದು ಪತ್ತೆಯಾಗಿದೆ. ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ?',moveQ:'ಚಲನೆ ಇಲ್ಲ. ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ?'},
+ta:{sub:'கீழே உள்ள பொத்தானை அழுத்தவும் அல்லது “Emergency” என்று சொல்லுங்கள். உங்கள் குடும்பத்திற்கு உடனே தெரிவிக்கப்படும்.',mic:'அழுத்தி “Emergency” என்று சொல்லுங்கள்',listening:'கேட்கிறேன்… நிறுத்த அழுத்தவும்',amb:'ஆம்புலன்ஸ்',ambS:'மருத்துவ உதவி',pol:'காவல்துறை',polS:'பாதுகாப்பு உதவி',fire:'தீ',fireS:'தீ விபத்து',fam:'குடும்பம்',famS:'மகன் அல்லது மகளை அழைக்க',care:'பராமரிப்பாளர்',careS:'சுகாதார உதவி',med:'மருந்து',medS:'என் மருந்து வேண்டும்',c112:'இப்போதே 112-ஐ அழைக்கவும்',tHome:'முகப்பு',tMeds:'மருந்துகள்',tSafety:'பாதுகாப்பு',tAct:'செயல்பாடு',tSet:'அமைப்புகள்',gm:'காலை வணக்கம்',ga:'மதிய வணக்கம்',ge:'மாலை வணக்கம்',stop:'நிறுத்து',ovS:'ரத்து செய்ய நிறுத்து அழுத்தவும் அல்லது “stop” என்று சொல்லுங்கள்',sending:'அனுப்பப்படுகிறது',fallQ:'விழுந்தது கண்டறியப்பட்டது. நீங்கள் நலமா?',moveQ:'அசைவு இல்லை. நீங்கள் நலமா?'}};
+let UI='en';try{const l=localStorage.getItem('lang');if(l&&[...$('lang').options].some(o=>o.value===l))$('lang').value=l}catch(e){}UI=$('lang').value.slice(0,2);
+function t(k){return (I[UI]&&I[UI][k])||I.en[k]}
+function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));hello();document.documentElement.lang=UI;if(!$('mic').classList.contains('on'))$('mic').lastElementChild.textContent=t('mic')}
+$('lang').onchange=()=>{UI=$('lang').value.slice(0,2);try{localStorage.setItem('lang',$('lang').value)}catch(e){}applyLang();if(rec&&$('mic').classList.contains('on')&&!pend){stopRec();setTimeout(()=>startRec(false),300)}};
+
+const SP={en:{sent:'Your family has been told. Help is on the way.',cancelled:'Alert cancelled.',ack:'Your family has seen your alert and is responding.'},
+hi:{sent:'आपके परिवार को बता दिया गया है। मदद आ रही है।',cancelled:'अलर्ट रद्द किया गया।',ack:'आपके परिवार ने अलर्ट देख लिया है और जवाब दे रहे हैं।'},
+te:{sent:'మీ కుటుంబానికి తెలియజేశాము. సహాయం వస్తోంది.',cancelled:'అలర్ట్ రద్దు చేయబడింది.',ack:'మీ కుటుంబం అలర్ట్ చూసి స్పందిస్తున్నారు.'},
+kn:{sent:'ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸಲಾಗಿದೆ. ಸಹಾಯ ಬರುತ್ತಿದೆ.',cancelled:'ಎಚ್ಚರಿಕೆ ರದ್ದಾಗಿದೆ.',ack:'ನಿಮ್ಮ ಕುಟುಂಬ ಎಚ್ಚರಿಕೆಯನ್ನು ನೋಡಿ ಸ್ಪಂದಿಸುತ್ತಿದ್ದಾರೆ.'},
+ta:{sent:'உங்கள் குடும்பத்திற்கு தெரிவிக்கப்பட்டது. உதவி வருகிறது.',cancelled:'எச்சரிக்கை ரத்து செய்யப்பட்டது.',ack:'உங்கள் குடும்பம் எச்சரிக்கையைப் பார்த்து பதிலளிக்கிறார்கள்.'}};
+function say(k){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance((SP[UI]||SP.en)[k]||SP.en[k]);u.lang=$('lang').value;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function medID(){const v=['pBlood','pCond','pAllergy','pDoc'].map(i=>$(i).value.trim()),L=['Blood group','Conditions','Allergies','Doctor'];return v.map((x,i)=>x?L[i]+': '+x:'').filter(Boolean).join('; ')}
+async function loadProfile(){try{const p=await (await fetch('/api/profile')).json();['pBlood','pCond','pAllergy','pDoc'].forEach(i=>{if(p[i]!=null)$(i).value=p[i]})}catch(e){}}
+$('save').addEventListener('click',()=>{const b={name:$('uName').value,addr:$('uAddr').value};['pBlood','pCond','pAllergy','pDoc'].forEach(i=>b[i]=$(i).value);fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(()=>{})});
+loadProfile();
+function qGet(){try{return JSON.parse(localStorage.getItem('q')||'[]')}catch(e){return[]}}
+function qSet(a){try{localStorage.setItem('q',JSON.stringify(a))}catch(e){}}
+async function flushQ(){const q=qGet();if(!q.length)return;const rest=[];for(const b of q){try{const r=await fetch('/api/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0}catch(e){rest.push(b)}}qSet(rest)}
+setInterval(flushQ,10000);
+document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=async()=>{try{await fetch('/api/checkin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:cfg.name,mood:b.dataset.mood})});$('ciMsg').textContent=b.dataset.mood==='not_well'?'Your family has been told you are not well.':'Thank you. Your family can see you are okay.'}catch(e){$('ciMsg').textContent='Server offline. Please try again later.'}});
+
+// ---------- App shell ----------
+function show(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));
+ document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function hello(){const h=new Date().getHours();$('hello').textContent=t(h<12?'gm':h<17?'ga':'ge')+(cfg.name?', '+cfg.name:'')}
+hello();$('save').addEventListener('click',hello);
+async function ping(){try{await fetch('/api/stats');$('srv').className='chip ok';$('srv').textContent='Online'}catch(e){$('srv').className='chip bad';$('srv').textContent='Offline'}}
+ping();setInterval(ping,10000);applyLang();
+</script></body></html>
